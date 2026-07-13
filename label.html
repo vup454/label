@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>艋舺龍山寺 - 屋頂工藝普查系統</title>
+    <style>
+        :root {
+            --primary: #c0392b; /* Temple Red */
+            --bg-color: #f5f6fa;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --border: #dcdde1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .live-code-display {
+            background-color: #2c3e50;
+            color: #f1c40f;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        .form-section {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background-color: white;
+            appearance: none; /* Clean look for dropdowns */
+            cursor: pointer;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select:disabled {
+            background-color: #ecf0f1;
+            cursor: not-allowed;
+            color: var(--text-light);
+        }
+
+        .save-btn {
+            width: 100%;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .save-btn:hover {
+            background-color: #2ecc71;
+        }
+
+        .inventory-list {
+            padding: 20px;
+            background: #ecf0f1;
+            border-top: 1px solid var(--border);
+        }
+
+        .inventory-list h3 {
+            margin-top: 0;
+            color: var(--text-dark);
+        }
+
+        .log-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 5px solid var(--primary);
+            font-family: monospace;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>龍山寺構件編碼系統</h1>
+        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">LS_Coding_System 0329</p>
+    </div>
+
+    <!-- The Final Code preview -->
+    <div class="live-code-display" id="codeDisplay">LS-XX-XX-XX-XX-001</div>
+
+    <div class="form-section">
+        <!-- Tier 1: Hall -->
+        <div class="form-group">
+            <label>1. 殿區 (Hall)</label>
+            <select id="selHall" onchange="updateCode()">
+                <option value="">-- 請選擇殿區 --</option>
+                <option value="FH">FH - 前殿（三川殿）</option>
+                <option value="MH">MH - 中殿（正殿／大殿）</option>
+                <option value="RH">RH - 後殿（觀音殿）</option>
+                <option value="RU">RU - 後殿上層（凌霄殿）</option>
+                <option value="LC">LC - 左廊／左護龍</option>
+                <option value="RC">RC - 右廊／右護龍</option>
+                <option value="GL">GL - 左過水廊</option>
+                <option value="GR">GR - 右過水廊</option>
+                <option value="BT">BT - 鐘樓</option>
+                <option value="DT">DT - 鼓樓</option>
+            </select>
+        </div>
+
+        <!-- Tier 2: Roof Section -->
+        <div class="form-group">
+            <label>2. 屋面部位 (Roof Section)</label>
+            <select id="selRoof" onchange="updateCode()" disabled>
+                <option value="">-- 請選擇部位 --</option>
+                <option value="MR">MR - 正脊（中脊）</option>
+                <option value="DR">DR - 垂脊</option>
+                <option value="HR">HR - 戧脊（翹脊）</option>
+                <option value="SR">SR - 博脊（廂脊）</option>
+                <option value="ST">ST - 燕尾（尾脊端）</option>
+                <option value="WP">WP - 水車堵</option>
+                <option value="GD">GD - 山花（山牆裝飾）</option>
+                <option value="WD">WD - 牆堵（壁堵）</option>
+            </select>
+        </div>
+
+        <!-- Tier 3: Orientation -->
+        <div class="form-group">
+            <label>3. 方位 (Orientation)</label>
+            <select id="selOrient" onchange="updateCode()" disabled>
+                <option value="">-- 請選擇方位 --</option>
+                <optgroup label="龍虎邊">
+                    <option value="LF">LF - 龍邊・外側面</option>
+                    <option value="LB">LB - 龍邊・內側面</option>
+                    <option value="RF">RF - 虎邊・外側面</option>
+                    <option value="RB">RB - 虎邊・內側面</option>
+                    <option value="CF">CF - 中央・外側面</option>
+                    <option value="CB">CB - 中央・內側面</option>
+                </optgroup>
+                <optgroup label="正脊">
+                    <option value="C">C - 正脊中央段</option>
+                    <option value="LE">LE - 正脊龍邊端點</option>
+                    <option value="RE">RE - 正脊虎邊端點</option>
+                </optgroup>
+                <optgroup label="過水廊/東西南北">
+                    <option value="EF">EF - 東側・外側面</option>
+                    <option value="EB">EB - 東側・內側面</option>
+                    <option value="WF">WF - 西側・外側面</option>
+                    <option value="WB">WB - 西側・內側面</option>
+                    <option value="SF">SF - 南側・外側面</option>
+                    <option value="NF">NF - 北側・外側面</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <!-- Tier 4: Craft -->
+        <div class="form-group">
+            <label>4. 工藝 (Craft)</label>
+            <select id="selCraft" onchange="updateCode()" disabled>
+                <option value="">-- 請選擇工藝 --</option>
+                <option value="CP">CP - 剪黏</option>
+                <option value="CS">CS - 泥塑</option>
+                <option value="JP">JP - 交趾陶</option>
+                <option value="WC">WC - 木雕</option>
+            </select>
+        </div>
+
+        <!-- Tier 5: Component Number -->
+        <div class="form-group">
+            <label>5. 構件號 (Component No.)</label>
+            <input type="number" id="inpNum" value="1" min="1" max="999" onchange="updateCode()" oninput="updateCode()" disabled>
+        </div>
+
+        <button class="save-btn" onclick="saveRecord()">記錄登錄 (Save Record)</button>
+    </div>
+
+    <!-- Output List -->
+    <div class="inventory-list">
+        <h3>已記錄清單 (Saved Log)</h3>
+			<div class="inventory-list">
+			<!-- Add this new button -->
+			<button class="save-btn" style="background-color: #2980b9; margin-bottom: 15px;" onclick="exportToExcel()">
+				📥 匯出為 Excel (Export to CSV)
+			</button>
+    
+		<div id="logContainer">
+        <!-- Saved items will appear here -->
+    </div>
+</div>
+        <div id="logContainer">
+            <!-- Saved items will appear here -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const selHall = document.getElementById('selHall');
+    const selRoof = document.getElementById('selRoof');
+    const selOrient = document.getElementById('selOrient');
+    const selCraft = document.getElementById('selCraft');
+    const inpNum = document.getElementById('inpNum');
+    const codeDisplay = document.getElementById('codeDisplay');
+    const logContainer = document.getElementById('logContainer');
+
+    // Setup an array to hold our data, starting with the header row
+    let inventoryData = [
+        ["完整編碼 (Full Code)", "殿區 (Hall)", "屋面部位 (Roof)", "方位 (Orientation)", "工藝 (Craft)", "構件號 (No.)", "記錄時間 (Time)"]
+    ];
+
+    // Update Cascading Status & Generate Label
+    function updateCode() {
+        const h = selHall.value;
+        const r = selRoof.value;
+        const o = selOrient.value;
+        const c = selCraft.value;
+        
+        let n = parseInt(inpNum.value) || 1;
+        const formattedNum = n.toString().padStart(3, '0');
+
+        selRoof.disabled = !h;
+        selOrient.disabled = !r;
+        selCraft.disabled = !o;
+        inpNum.disabled = !c;
+
+        const partH = h || 'XX';
+        const partR = r || 'XX';
+        const partO = o || 'XX';
+        const partC = c || 'XX';
+
+        const finalCode = `LS-${partH}-${partR}-${partO}-${partC}-${formattedNum}`;
+        codeDisplay.innerText = finalCode;
+        
+        return { finalCode, h, r, o, c, formattedNum };
+    }
+
+    // Save record to list and memory
+    function saveRecord() {
+        if (!selHall.value || !selRoof.value || !selOrient.value || !selCraft.value) {
+            alert("請完成所有下拉選單的選擇！ (Please complete all selections!)");
+            return;
+        }
+
+        const data = updateCode();
+        
+        // Add to display UI
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `<span>${data.finalCode}</span> <span>✅</span>`;
+        logContainer.prepend(div);
+
+        // Get current timestamp
+        const now = new Date().toLocaleString('zh-TW');
+
+        // Add to our internal array for Excel export
+        inventoryData.push([
+            data.finalCode, 
+            data.h, 
+            data.r, 
+            data.o, 
+            data.c, 
+            data.formattedNum, 
+            now
+        ]);
+
+        // Auto-increment the component number
+        inpNum.value = parseInt(inpNum.value) + 1;
+        updateCode();
+    }
+
+    // Generate and download the Excel-compatible CSV file
+    function exportToExcel() {
+        if (inventoryData.length <= 1) {
+            alert("沒有資料可以匯出！ (No data to export!)");
+            return;
+        }
+
+        // Add BOM (\uFEFF) so Excel correctly displays Chinese characters
+        let csvContent = "\uFEFF"; 
+        
+        inventoryData.forEach(function(rowArray) {
+            let row = rowArray.join(",");
+            csvContent += row + "\r\n";
+        });
+
+        // Create a hidden link and trigger the download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        
+        // Name the file dynamically based on the current date
+        const dateString = new Date().toISOString().slice(0, 10);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `LS_Inventory_${dateString}.csv`);
+        
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
